@@ -1,6 +1,6 @@
 // Project supervisor: Dr. Zohreh Kaheh.
 // Undergraduate project collaborator: Jingxuan Hu.
-// Initial student coding was developed with supervisory teaching and improvement guidance.
+// See ATTRIBUTION.md for implementation, supervision and subsequent development credits.
 #ifndef BD_SECR_CORE_HPP
 #define BD_SECR_CORE_HPP
 

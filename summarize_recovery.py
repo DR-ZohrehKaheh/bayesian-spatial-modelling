@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Project supervisor: Dr. Zohreh Kaheh.
 # Undergraduate project collaborator: Jingxuan Hu.
-# Initial student coding was developed with supervisory teaching and improvement guidance.
+# See ATTRIBUTION.md for implementation, supervision and subsequent development credits.
 """Summarise and plot the fixed-design multi-dataset recovery experiment."""
 
 from __future__ import annotations
