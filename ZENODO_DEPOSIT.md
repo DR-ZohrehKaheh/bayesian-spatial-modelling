@@ -2,7 +2,7 @@
 
 Kaheh, Z., & Hu, J. (2026). *Bayesian Spatial Modelling with C++ and Python* (Version snapshot-717b3bc) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23312496
 
-[Zenodo record](https://zenodo.org/records/23312496) · [Source at publication](https://github.com/DR-ZohrehKaheh/bayesian-spatial-modelling/tree/717b3bc1e143587203edcdd56f2aeb8ae257c6f1) · [All versions](https://doi.org/10.5281/zenodo.23312495)
+[Zenodo record](https://zenodo.org/records/23312496) · [All versions](https://doi.org/10.5281/zenodo.23312495)
 
 Zenodo published this snapshot on 12 October 2026. The version DOI above identifies the files at commit `717b3bc1e143587203edcdd56f2aeb8ae257c6f1`. The [CFF](CITATION.cff) and [BibTeX](CITATION.bib) files on the default branch include the DOI registered after deposit.
 

@@ -39,7 +39,7 @@ This release covers the native C++ sampler and its Python workflow. The [verific
 
 Kaheh, Z., & Hu, J. (2026). *Bayesian Spatial Modelling with C++ and Python* (Version snapshot-717b3bc) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23312496
 
-[GitHub citation](CITATION.cff) · [BibTeX](CITATION.bib) · [Archived source commit](https://github.com/DR-ZohrehKaheh/bayesian-spatial-modelling/tree/717b3bc1e143587203edcdd56f2aeb8ae257c6f1) · [Archive checksums](ZENODO_DEPOSIT.md)
+[GitHub citation](CITATION.cff) · [BibTeX](CITATION.bib) · [Archive details and checksums](ZENODO_DEPOSIT.md)
 
 Include the commit identifier when citing a later revision. See [reuse terms](LICENSE_STATUS.md) and [contribution requirements](CONTRIBUTOR_RIGHTS.md).
 
