@@ -33,7 +33,7 @@ This release covers the native C++ sampler and its Python workflow. The [verific
 
 ## Continuous checks
 
-[GitHub Actions](https://github.com/DR-ZohrehKaheh/bayesian-spatial-modelling/actions/workflows/checks.yml) compiles the Python sources and runs the C++ tests on synthetic data. These check the retained draw count, the prior-only mean, the intensity cache and rejection of invalid inputs. Use the command above to run the full six-dataset experiment.
+The [GitHub Actions workflow](.github/workflows/checks.yml) compiles the Python sources and runs the C++ tests on synthetic data. These check the retained draw count, the prior-only mean, the intensity cache and rejection of invalid inputs. Use the command above to run the full six-dataset experiment.
 
 ## Citation
 
