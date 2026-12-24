@@ -1,4 +1,5 @@
 # Project supervisor: Dr. Zohreh Kaheh.
+# The Python wrapper also requires a C++17 compiler on PATH or via --compiler.
 matplotlib==3.10.8
 numpy==2.3.5
 pandas==2.2.3

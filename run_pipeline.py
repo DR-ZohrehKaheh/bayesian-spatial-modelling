@@ -36,6 +36,7 @@ def main():
     traces = pd.read_csv(results / 'recovery_traces.csv')
     acceptance = pd.read_csv(results / 'recovery_acceptance.csv')
     groups = traces.groupby(['dataset', 'chain']).size()
+    # Six datasets with two chains each yield 12 groups of 6,000 retained draws.
     if len(traces) != 72000 or len(groups) != 12 or not groups.eq(6000).all():
         raise RuntimeError('Incomplete simulation output')
     if not np.isfinite(traces.select_dtypes('number').to_numpy()).all():
