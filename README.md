@@ -1,5 +1,9 @@
 # Bayesian Spatial Modelling with C++ and Python
 
+How many animals might live in an area when a survey detects only some of them? A detector close to an animal’s usual location is more likely to record it than a distant detector. Survey effort and habitat also matter. The model uses counts from multiple locations to estimate population size and the distance over which detection declines.
+
+In a simulation we know the true population and spatial scale. That makes it possible to check how well an estimation method recovers them before interpreting field data. The example below uses simulated counts only.
+
 This workflow simulates six spatial datasets and fits a Bayesian model to each with two birth–death Markov chains. C++ runs the sampler. Python compiles the native code, checks the saved draws and summarises the traces.
 
 Each chain runs for 96,000 iterations. After a burn-in of 24,000 iterations, the sampler retains every 12th draw. That gives 6,000 draws per chain and 72,000 across all twelve chains.
