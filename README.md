@@ -8,6 +8,16 @@ Dr Zohreh Kaheh designed and supervised the project, taught the methods and cont
 
 [Run the workflow](#run) · [Verification](VERIFICATION.md) · [Software DOI](https://doi.org/10.5281/zenodo.23312496) · [Reuse terms](LICENSE_STATUS.md)
 
+## Simulation diagnostics
+
+![Two sigma traces and a posterior interval for the first simulated dataset](examples/sampler-check.svg)
+
+The panel shows every 30th retained draw of the spatial scale parameter in simulated dataset 1. Its rank-normalised split R-hat and interval use all 12,000 retained draws for that dataset. Compare the posterior mean with the known generating value, then examine both chains and the other parameters. A single diagnostic cannot establish convergence.
+
+For sigma in this example, the generating value was 0.1000, the posterior mean was 0.1064 and the central 95% posterior interval was 0.0840 to 0.1323. Rank-normalised split R-hat was 1.00024 and the estimated bulk effective sample size was about 1,077. These diagnostics describe this run only.
+
+The example was generated from the repository’s C++17 simulation and [Python summaries](summarize_recovery.py) on Windows using LLVM-MinGW and the repository’s pinned Python packages. The compiler option `-D_USE_MATH_DEFINES` enabled the mathematical constants in the supplied header. The archived verification below describes a separate Linux run. The exact random draws can vary with the C++ standard library.
+
 ## Run
 
 The native workflow was verified on Linux with GCC 13.3.0 and Python 3.12.14. The wrapper expects `g++` on PATH; use `--compiler` to select a compatible compiler. Other operating systems and compilers are outside the documented verification scope. Install `requirements.txt` in an isolated environment, then run from this directory:
@@ -46,3 +56,4 @@ Include the commit identifier when citing a later revision. See [reuse terms](LI
 ## Questions and corrections
 
 [Report an issue](https://github.com/DR-ZohrehKaheh/bayesian-spatial-modelling/issues) with the version, environment, command and a minimal example. Omit private data, credentials and unpublished results.
+
