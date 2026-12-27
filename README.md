@@ -16,7 +16,7 @@ Dr Zohreh Kaheh designed and supervised the project, taught the methods and cont
 
 ![Two sigma traces and a posterior interval for the first simulated dataset](examples/sampler-check.svg)
 
-The panel shows every 30th retained draw of the spatial scale parameter in simulated dataset 1. Its rank-normalised split R-hat and interval use all 12,000 retained draws for that dataset. Compare the posterior mean with the known generating value, then examine both chains and the other parameters. A single diagnostic cannot establish convergence.
+The panel shows every 30th retained draw of the spatial scale parameter in simulated dataset 1. Its rank-normalised split R-hat and interval use all 12,000 retained draws for that dataset. Compare the posterior mean with the known generating value, then examine both chains and the other parameters. A single diagnostic cannot establish convergence. Constant chains or split chains produce an explicit undefined diagnostic rather than a reassuring R-hat or ESS value.
 
 For sigma in this example, the generating value was 0.1000, the posterior mean was 0.1064 and the central 95% posterior interval was 0.0840 to 0.1323. Rank-normalised split R-hat was 1.00024 and the estimated bulk effective sample size was about 1,077. These diagnostics describe this run only.
 
@@ -47,7 +47,7 @@ This release covers the native C++ sampler and its Python workflow. The [verific
 
 ## Continuous checks
 
-The [GitHub Actions workflow](.github/workflows/checks.yml) compiles the Python sources and runs the C++ tests on synthetic data. These check the retained draw count, the prior-only mean, the intensity cache and rejection of invalid inputs. Use the command above to run the full six-dataset experiment.
+The [GitHub Actions workflow](.github/workflows/checks.yml) compiles the Python sources, runs the Python diagnostic regression tests and runs the C++ tests on synthetic data. These check the retained draw count, the prior-only mean, the intensity cache and rejection of invalid inputs. Use the command above to run the full six-dataset experiment.
 
 ## Citation
 

@@ -17,3 +17,9 @@ Python 3.12.14 on Linux. Native code was compiled with GCC 13.3.0 using C++17. V
 ## Version and archive
 
 [Zenodo archive details](ZENODO_DEPOSIT.md) identify the source commit, version DOI and checksums for the archived release.
+
+## Diagnostic safeguards — 27 December 2026
+
+The Python summaries now mark R-hat and bulk ESS as undefined when a chain or a split chain is constant. Non-finite draws and insufficient chain dimensions are rejected. Undefined diagnostics remain visible in per-dataset CSV status fields and the JSON `undefined_diagnostics` list. JSON aggregate diagnostics use `null`, and CSV aggregate diagnostics are empty, if any contributing diagnostic is undefined; aggregation does not discard those cases.
+
+Eight synthetic Python regression tests cover constant and partially stuck chains, invalid traces, a hand-calculated R-hat reference, ordinary non-degenerate chains, odd-length splitting, and JSON/CSV reporting across healthy and degenerate datasets. These tests and the existing native synthetic checks passed with the pinned Python dependencies on Linux. CI now runs the Python regression suite alongside the native checks. This update did not rerun or alter the archived six-dataset experiment, its contributor credits, or its checksums.

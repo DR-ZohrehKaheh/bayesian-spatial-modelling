@@ -22,6 +22,11 @@ LABELS = {"N": r"$N$", "sigma": r"$\sigma$", "beta0": r"$\beta_0$", "beta1": r"$
 
 def split_chains(values: np.ndarray) -> np.ndarray:
     """Split m x n chains into 2m x floor(n/2) chains."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 2 or values.shape[0] < 2 or values.shape[1] < 4:
+        raise ValueError("diagnostics require at least two chains with four draws each")
+    if not np.isfinite(values).all():
+        raise ValueError("diagnostics require finite draws")
     m, n = values.shape
     half = n // 2
     return np.concatenate((values[:, :half], values[:, -half:]), axis=0)
@@ -33,7 +38,7 @@ def basic_rhat(chains: np.ndarray) -> float:
     within = np.mean(np.var(chains, axis=1, ddof=1))
     between = n * np.var(chain_means, ddof=1)
     if within == 0:
-        return 1.0 if between == 0 else float("inf")
+        return float("nan") if between == 0 else float("inf")
     variance = (n - 1.0) / n * within + between / n
     return float(np.sqrt(variance / within))
 
@@ -47,10 +52,13 @@ def rank_normalize(chains: np.ndarray) -> np.ndarray:
 
 def rank_split_rhat(chains: np.ndarray) -> float:
     split = split_chains(chains)
+    # No movement in any split chain makes these diagnostics unreliable.
+    if np.any(np.ptp(split, axis=1) == 0):
+        return float("nan")
     bulk = basic_rhat(rank_normalize(split))
     folded = np.abs(split - np.median(split))
     tail = basic_rhat(rank_normalize(folded))
-    return max(bulk, tail)
+    return max(bulk, tail) if np.isfinite([bulk, tail]).all() else float("nan")
 
 
 def autocovariance_fft(x: np.ndarray) -> np.ndarray:
@@ -65,14 +73,17 @@ def autocovariance_fft(x: np.ndarray) -> np.ndarray:
 
 def bulk_ess(chains: np.ndarray) -> float:
     """Rank-normalised multi-chain ESS with Geyer's positive sequence."""
-    chains = rank_normalize(split_chains(chains))
+    split = split_chains(chains)
+    if np.any(np.ptp(split, axis=1) == 0):
+        return float("nan")
+    chains = rank_normalize(split)
     m, n = chains.shape
     chain_var = np.var(chains, axis=1, ddof=1)
     within = chain_var.mean()
     between = n * np.var(chains.mean(axis=1), ddof=1)
     var_plus = (n - 1.0) / n * within + between / n
     if var_plus <= 0:
-        return float(m * n)
+        return float("nan")
     acov = np.array([autocovariance_fft(chain) for chain in chains])
     rho = np.ones(n)
     for lag in range(1, n):
@@ -98,6 +109,11 @@ def chain_matrix(group: pd.DataFrame, parameter: str) -> np.ndarray:
     return np.stack(chains)
 
 
+def finite_or_none(value: float) -> float | None:
+    """Use JSON null, not non-standard NaN/Infinity, for unavailable diagnostics."""
+    return float(value) if np.isfinite(value) else None
+
+
 def main() -> None:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
     results = root / "results" / "full_recovery"
@@ -120,6 +136,8 @@ def main() -> None:
             values = group[parameter].to_numpy()
             matrix = chain_matrix(group, parameter)
             q025, q975 = np.quantile(values, [0.025, 0.975])
+            rhat, ess = rank_split_rhat(matrix), bulk_ess(matrix)
+            status = "computed" if np.isfinite([rhat, ess]).all() else "undefined: degenerate chains"
             rows.append(
                 {
                     "dataset": int(dataset),
@@ -130,8 +148,9 @@ def main() -> None:
                     "q025": q025,
                     "q975": q975,
                     "covered": int(q025 <= truth[parameter] <= q975),
-                    "rank_split_rhat": rank_split_rhat(matrix),
-                    "bulk_ess": bulk_ess(matrix),
+                    "rank_split_rhat": rhat,
+                    "bulk_ess": ess,
+                    "diagnostic_status": status,
                 }
             )
     by_dataset = pd.DataFrame(rows)
@@ -150,10 +169,10 @@ def main() -> None:
                 "rmse": np.sqrt(np.mean(group["error"] ** 2)),
                 "coverage_95": group["covered"].mean(),
                 "mean_interval_width": group["interval_width"].mean(),
-                "median_rhat": group["rank_split_rhat"].median(),
-                "max_rhat": group["rank_split_rhat"].max(),
-                "median_bulk_ess": group["bulk_ess"].median(),
-                "min_bulk_ess": group["bulk_ess"].min(),
+                "median_rhat": group["rank_split_rhat"].median(skipna=False),
+                "max_rhat": group["rank_split_rhat"].max(skipna=False),
+                "median_bulk_ess": group["bulk_ess"].median(skipna=False),
+                "min_bulk_ess": group["bulk_ess"].min(skipna=False),
             }
         )
     summary = pd.DataFrame(summary_rows)
@@ -165,8 +184,12 @@ def main() -> None:
         "retained_draws_per_chain": int(traces.groupby(["dataset", "chain"]).size().iloc[0]),
         "all_truths_covered": bool(by_dataset["covered"].all()),
         "overall_coverage": float(by_dataset["covered"].mean()),
-        "max_rank_split_rhat": float(by_dataset["rank_split_rhat"].max()),
-        "min_bulk_ess": float(by_dataset["bulk_ess"].min()),
+        "max_rank_split_rhat": finite_or_none(by_dataset["rank_split_rhat"].max(skipna=False)),
+        "min_bulk_ess": finite_or_none(by_dataset["bulk_ess"].min(skipna=False)),
+        "undefined_diagnostics": by_dataset.loc[
+            by_dataset["diagnostic_status"] != "computed",
+            ["dataset", "parameter", "diagnostic_status"],
+        ].to_dict(orient="records"),
         "max_cache_abs_error": float(acceptance["cache_max_abs_error"].max()),
         "acceptance_rate_ranges": {
             column: [float(acceptance[column].min()), float(acceptance[column].max())]
@@ -178,7 +201,7 @@ def main() -> None:
         },
     }
     (results / "recovery_diagnostics.json").write_text(
-        json.dumps(diagnostics, indent=2) + "\n", encoding="utf-8"
+        json.dumps(diagnostics, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
 
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
@@ -212,7 +235,9 @@ def main() -> None:
         axis.axhline(truth[parameter], color="black", linestyle="--", linewidth=1)
         diagnostics_row = by_dataset[(by_dataset["dataset"] == 1) &
                                      (by_dataset["parameter"] == parameter)].iloc[0]
-        axis.set_title(f"{LABELS[parameter]}  R-hat={diagnostics_row['rank_split_rhat']:.3f}")
+        rhat = diagnostics_row["rank_split_rhat"]
+        rhat_label = f"{rhat:.3f}" if np.isfinite(rhat) else "undefined"
+        axis.set_title(f"{LABELS[parameter]}  R-hat={rhat_label}")
         axis.set_xlabel("Retained draw")
     axes[0, 0].legend(frameon=False, ncol=2)
     fig.suptitle("Trace diagnostics for representative simulated dataset 1")
@@ -221,7 +246,7 @@ def main() -> None:
     plt.close(fig)
 
     print(summary.to_string(index=False, float_format=lambda value: f"{value:.4f}"))
-    print(json.dumps(diagnostics, indent=2))
+    print(json.dumps(diagnostics, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
